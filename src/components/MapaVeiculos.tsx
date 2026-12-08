@@ -52,6 +52,7 @@ function MapaVeiculos({ veiculos, veiculoSelecionado }: {veiculos: any, veiculoS
     useEffect(() => {
       if (veiculoSelecionado) {
         setCentroMapa(veiculoSelecionado?.position)
+        alert()
       }
     }, [veiculoSelecionado])
 

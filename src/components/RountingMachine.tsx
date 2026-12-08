@@ -1,35 +1,67 @@
+
 import { useEffect } from 'react';
 import L from 'leaflet';
 import { useMap } from 'react-leaflet';
 import type { PontoTrajeto } from '../types/pontoTrajeto';
 import api from '../api/api';
 
-const RoutingMachine = ({ pontos, isEditing }: { pontos: PontoTrajeto[], isEditing: boolean }) => {
+export interface RouteInfo {
+  distance: number;
+  duration: number;
+}
+
+interface RoutingMachineProps {
+  pontos: PontoTrajeto[];
+  isEditing: boolean;
+  onRouteInfo: (info: RouteInfo | null) => void;
+}
+
+const RoutingMachine = ({
+  pontos,
+  isEditing,
+  onRouteInfo
+}: RoutingMachineProps) => {
   const map = useMap();
 
   useEffect(() => {
-    if (!map || pontos.length < 2) return;
+    if (!map) return;
 
+    let cancelled = false;
     let polyline: L.Polyline | null = null;
+
+    onRouteInfo(null);
+
+    if (pontos.length < 2) return;
 
     const getRoute = async () => {
       try {
         const response = await api.post("/route", {
-            coordinates: pontos.map(p => [p.longitude, p.latitude])
-          });
+          coordinates: pontos.map(p => [
+            p.longitude,
+            p.latitude
+          ])
+        });
 
-        const data = await response.data;
-        console.log(data)
+        if (cancelled) return;
 
-        const geometry = data.routes[0].geometry;
+        const route = response.data.routes[0];
 
-        const decoded: L.LatLngExpression[] = decodePolyline(geometry) as [number, number][];
+        // Informações do percurso
+        const { distance, duration } = route.summary;
 
-        if (polyline) {
-          map.removeLayer(polyline);
-        }
+        onRouteInfo({
+          distance,
+          duration
+        });
 
-        // desenha nova rota
+        // Desenho da rota
+        const geometry = route.geometry;
+
+        const decoded: L.LatLngExpression[] =
+          decodePolyline(geometry) as [number, number][];
+
+        if (cancelled) return;
+
         polyline = L.polyline(decoded, {
           color: isEditing ? 'orange' : '#0d6efd',
           weight: 6,
@@ -39,26 +71,32 @@ const RoutingMachine = ({ pontos, isEditing }: { pontos: PontoTrajeto[], isEditi
         map.fitBounds(polyline.getBounds());
 
       } catch (error) {
-        console.error("Erro ao buscar rota:", error);
+        if (!cancelled) {
+          console.error("Erro ao buscar rota:", error);
+          onRouteInfo(null);
+        }
       }
     };
 
     getRoute();
 
     return () => {
+      cancelled = true;
+
       if (polyline) {
         map.removeLayer(polyline);
+        polyline = null;
       }
     };
-  }, [map, pontos, isEditing]);
+
+  }, [map, pontos, isEditing, onRouteInfo]);
 
   return null;
 };
 
 export default RoutingMachine;
 
-
-/// 🔧 Função pra decodificar polyline (OpenRouteService usa encoded polyline)
+// Função para decodificar polyline
 function decodePolyline(encoded: string) {
   let points = [];
   let index = 0, lat = 0, lng = 0;
@@ -92,3 +130,4 @@ function decodePolyline(encoded: string) {
 
   return points;
 }
+

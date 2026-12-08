@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Container, Row, Col, Card, Button, Form, ListGroup } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faEdit, faTrashAlt, faMapMarkerAlt, faDotCircle, faSave, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
@@ -13,8 +13,10 @@ import { SortablePointItem } from '../components/SorteablePontItem';
 import styles from './Rotas.module.css';
 import 'leaflet/dist/leaflet.css';
 import RoutingMachine from '../components/RountingMachine';
+import type { RouteInfo } from '../components/RountingMachine';
 import type { PontoTrajeto } from '../types/pontoTrajeto';
 import type { Trajeto } from '../types/trajeto';
+import api from '../api/api';
 
 // --- Ícones Customizados para o Mapa ---
 /* const stopIcon = new L.Icon({
@@ -52,10 +54,15 @@ function Rotas() {
     horarioInicio: "",
     horarioFinal: ""
   }
-  const [rotas] = useState<Trajeto[]>([]);
+  const [rotas, setRotas] = useState<Trajeto[]>([]);
   const [selectedRoute, setSelectedRoute] = useState<Trajeto | null>(null);
   const [editingRoute, setEditingRoute] = useState<Trajeto | null>(null);
   const [pointType, setPointType] = useState('stop');
+  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+
+    const handleRouteInfo = useCallback((info: RouteInfo | null) => {
+      setRouteInfo(info);
+    }, []);
 
   // --- CONFIGURAÇÃO DO DND-KIT ---
   const sensors = useSensors(
@@ -65,9 +72,12 @@ function Rotas() {
     })
   );
 
-  const handleSelectRoute = (rota: Trajeto) => { setSelectedRoute(rota); setEditingRoute(initialTrajeto); };
+  const handleSelectRoute = (rota: Trajeto) => { setSelectedRoute(rota); setEditingRoute(null); };
   const handleStartNewRoute = () => { setSelectedRoute(null); setEditingRoute(initialTrajeto); };
-  const handleEditRoute = (rota: Trajeto) => { setSelectedRoute(rota); setEditingRoute({ ...rota }); };
+  const handleEditRoute = (rota: Trajeto) => { 
+      setSelectedRoute(rota);
+      setEditingRoute({ ...rota });
+    };
   const handleCancel = () => { setEditingRoute(null); setSelectedRoute(rotas[0] || null); };
   const handleFormChange = (e: React.ChangeEvent<any>) => { 
   const { name, value } = e.target; 
@@ -76,6 +86,62 @@ function Rotas() {
       [name]: value 
     })); 
   };
+
+const handleSaveRoute = async () => {
+  if (!editingRoute) return;
+
+if (!editingRoute.nome.trim()) {
+  alert('Informe o nome da rota.');
+  return;
+}
+
+if (!editingRoute.horarioInicio || !editingRoute.horarioFinal) {
+  alert('Informe os horários de início e término.');
+  return;
+}
+
+if (editingRoute.pontos.length < 2) {
+  alert('Adicione pelo menos dois pontos à rota.');
+  return;
+}
+
+  try {
+    const payload = {
+      nome: editingRoute.nome,
+      horario_inicio: editingRoute.horarioInicio,
+      horario_final: editingRoute.horarioFinal,
+      pontos: editingRoute.pontos.map(p => ({
+        latitude: p.latitude,
+        longitude: p.longitude,
+        e_origem: p.eOrigem,
+        e_destino: p.eDestino
+      }))
+    };
+
+    const isEditing = editingRoute.id !== 0;
+
+    if (isEditing) {
+      await api.put(`/trajeto/update/${editingRoute.id}`, payload);
+    } else {
+      await api.post('/trajeto/create', payload);
+    }
+
+    await carregarRotas();
+
+    setEditingRoute(null);
+    setSelectedRoute(null);
+
+    alert(
+      isEditing
+        ? 'Trajeto atualizado com sucesso!'
+        : 'Trajeto cadastrado com sucesso!'
+    );
+
+  } catch (error) {
+    console.error('Erro ao cadastrar trajeto:', error);
+    alert('Erro ao cadastrar trajeto.');
+  }
+};
 
 
   const handleMapClick = (latlng: LatLng) => {
@@ -89,7 +155,7 @@ function Rotas() {
   const handleRemovePoint = (indexToRemove: number) => {
     setEditingRoute(prev => ({
       ...prev!,
-      points: prev!.pontos.filter((_, index:number) => index !== indexToRemove)
+      pontos: prev!.pontos.filter((_, index:number) => index !== indexToRemove)
     }));
   };
 
@@ -106,6 +172,59 @@ function Rotas() {
   };
 
   const pointsOnMap = editingRoute ? editingRoute.pontos : (selectedRoute ? selectedRoute.pontos : []);
+
+const handleDeleteRoute = async (rota: Trajeto) => {
+  const confirmacao = window.confirm(
+    `Tem certeza que deseja excluir a rota "${rota.nome}"?`
+  );
+
+  if (!confirmacao) return;
+
+  try {
+    await api.delete(`/trajeto/delete/${rota.id}`);
+
+    await carregarRotas();
+
+    if (selectedRoute?.id === rota.id) {
+      setSelectedRoute(null);
+    }
+
+    alert('Rota excluída com sucesso!');
+
+  } catch (error) {
+    console.error('Erro ao excluir trajeto:', error);
+    alert('Erro ao excluir a rota.');
+  }
+};
+
+const carregarRotas = useCallback(async () => {
+  try {
+    const response = await api.get('/trajeto/get-all');
+
+     const trajetos: Trajeto[] = response.data.data.map((trajeto: any) => ({
+      id: trajeto.id,
+      nome: trajeto.nome,
+      horarioInicio: trajeto.horarioInicio,
+      horarioFinal: trajeto.horarioFinal,
+      pontos: trajeto.pontos.map((ponto: any) => ({
+        id: ponto.id,
+        latitude: Number(ponto.latitude),
+        longitude: Number(ponto.longitude),
+        eOrigem: ponto.eOrigem,
+        eDestino: ponto.eDestino
+      }))
+    }));
+
+    setRotas(trajetos);
+
+  } catch (error) {
+    console.error('Erro ao carregar trajetos:', error);
+  }
+}, []);
+
+useEffect(() => {
+  carregarRotas();
+}, [carregarRotas]);
 
   return (
     <div className={styles.routesPage}>
@@ -129,7 +248,17 @@ function Rotas() {
                       </div>
                       <div>
                         <Button variant="light" size="sm" className="me-2" onClick={(e) => { e.stopPropagation(); handleEditRoute(rota); }}><FontAwesomeIcon icon={faEdit} /></Button>
-                        <Button variant="light" size="sm" className={styles.deleteButton}><FontAwesomeIcon icon={faTrashAlt} /></Button>
+                        <Button
+                          variant="light"
+                          size="sm"
+                          className={styles.deleteButton}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteRoute(rota);
+                          }}
+                        >
+                          <FontAwesomeIcon icon={faTrashAlt} />
+                        </Button>
                       </div>
                     </ListGroup.Item>
                   ))}
@@ -145,7 +274,34 @@ function Rotas() {
                 <Card.Body className={styles.formPanel}>
                   {/* ... (Formulário de nome, serviço, veículo como antes) ... */}
                   <Form>
-                    <Form.Group className="mb-3"><Form.Label>Nome da Rota</Form.Label><Form.Control type="text" name="name" value={editingRoute.nome} onChange={handleFormChange} /></Form.Group>
+                    <Form.Group className="mb-3"><Form.Label>Nome da Rota</Form.Label><Form.Control type="text" name="nome" value={editingRoute.nome} onChange={handleFormChange} /></Form.Group>
+<Row>
+    <Col>
+      <Form.Group className="mb-3">
+        <Form.Label>Horário de início</Form.Label>
+        <Form.Control
+          type="time"
+          name="horarioInicio"
+          value={editingRoute.horarioInicio}
+          onChange={handleFormChange}
+          required
+        />
+      </Form.Group>
+    </Col>
+
+    <Col>
+      <Form.Group className="mb-3">
+        <Form.Label>Horário final</Form.Label>
+        <Form.Control
+          type="time"
+          name="horarioFinal"
+          value={editingRoute.horarioFinal}
+          onChange={handleFormChange}
+          required
+        />
+      </Form.Group>
+    </Col>
+  </Row>
                     <hr />
                     <Form.Group className="mb-3"><Form.Label>Adicionar Pontos</Form.Label><div className={styles.pointTypeSelector}><Form.Check type="radio" id="type-stop" label={<><FontAwesomeIcon icon={faMapMarkerAlt} className="text-danger" /> Parada</>} name="pointType" inline checked={pointType === 'stop'} onChange={() => setPointType('stop')} /><Form.Check type="radio" id="type-street" label={<><FontAwesomeIcon icon={faDotCircle} className="text-secondary" /> Rua</>} name="pointType" inline checked={pointType === 'street'} onChange={() => setPointType('street')} /></div></Form.Group>
 
@@ -163,7 +319,7 @@ function Rotas() {
                 </Card.Body>
                 <Card.Footer className="text-end">
                   <Button variant="secondary" className="me-2" onClick={handleCancel}>Cancelar</Button>
-                  <Button variant="primary"><FontAwesomeIcon icon={faSave} className="me-2" />Salvar Rota</Button>
+                  <Button variant="primary" onClick={handleSaveRoute}><FontAwesomeIcon icon={faSave} className="me-2" />Salvar Rota</Button>
                 </Card.Footer>
               </Card>
             )}
@@ -174,17 +330,67 @@ function Rotas() {
             <MapContainer center={[-6.26, -36.52]} zoom={14} className={styles.mapContainer}>
               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap' />
               <MapEvents onMapClick={handleMapClick} isEditing={!!editingRoute} />
-              <RoutingMachine pontos={pointsOnMap} isEditing={!!editingRoute} />
+              <RoutingMachine pontos={pointsOnMap} isEditing={!!editingRoute} onRouteInfo={handleRouteInfo}/>
               {pointsOnMap.map((ponto) => (
                 <Marker key={ponto.id} position={[ponto.latitude, ponto.longitude]} icon={streetIcon}  />
               ))}
               <ChangeMapView pontos={pointsOnMap} />
             </MapContainer>
+            {selectedRoute && !editingRoute && routeInfo && (
+              <div className={styles.mapInfoPanel}>
+                <h6>{selectedRoute.nome}</h6>
+
+                <div className={styles.mapInfoGrid}>
+                  <div>
+                    <small>Início</small>
+                    <strong>
+                      {selectedRoute.horarioInicio?.slice(0, 5)}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Horário final</small>
+                    <strong>
+                      {selectedRoute.horarioFinal?.slice(0, 5)}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Duração estimada</small>
+                    <strong>
+                      {formatDuration(routeInfo.duration)}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Distância</small>
+                    <strong>
+                      {(routeInfo.distance / 1000).toFixed(1)} km
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.mapInfoFooter}>
+                  {selectedRoute.pontos.length} pontos cadastrados
+                </div>
+              </div>
+            )}
           </Col>
         </Row>
       </Container>
     </div>
   );
 }
+
+const formatDuration = (seconds: number) => {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.round((seconds % 3600) / 60);
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}min`;
+  }
+
+  return `${minutes} min`;
+};
 
 export default Rotas;
