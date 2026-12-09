@@ -52,9 +52,9 @@ function MapaVeiculos({ veiculos, veiculoSelecionado }: {veiculos: any, veiculoS
     useEffect(() => {
       if (veiculoSelecionado) {
         setCentroMapa(veiculoSelecionado?.position)
-        alert()
       }
-    }, [veiculoSelecionado])
+console.log("Props MapaVeiculos:", veiculos);
+    }, [])
 
     return (
         <MapContainer center={posicaoInicial} zoom={13} style={{height: "100%", width: "100%"}}>

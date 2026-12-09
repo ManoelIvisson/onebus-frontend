@@ -23,24 +23,25 @@ function Dashboard() {
 
   useEffect(() => {
     async function getVeiculosComPosicao() {
-      const response = await api.get('/veiculo/get-all/coord-atual');
-      const veiculos = response.data.data;
+        try {
+            const response = await api.get('/veiculo/get-all/coord-atual');
+            setVeiculos(response.data.data);
+alert("API Dashboard:", veiculos);
+        } catch (error) {
+            console.error("Erro ao buscar veículos:", error);
+        }
+    }
 
-      if (veiculos.length > 0) {
-        console.log(veiculos)
-        setVeiculos(veiculos);
-      }   
-    }
-    
+    getVeiculosComPosicao();
+
     const interval = setInterval(getVeiculosComPosicao, 10000);
-    return () => {
-      clearInterval(interval);
-    }
-  }, [])
+
+    return () => clearInterval(interval);
+    }, []);
 
   useEffect(() => {
     setVeiculosAtivos(veiculos.filter(v => v.status == 'ativo'));
-    console.log(veiculos)
+    console.log("VEiculos: ", veiculos)
   }, [veiculos])
 
   return (
