@@ -61,8 +61,6 @@ function MapaVeiculos({ veiculos, veiculoSelecionado }: {veiculos: any, veiculoS
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
-               <Marker key={345435} position={["-6.255738", "-36.529804"]} icon={iconeVeiculo}>
-                </Marker>
             {veiculos.map((veiculo: any) => (
                 veiculo.coordenadaAtual &&
                 <Marker key={veiculo.id} position={[veiculo.coordenadaAtual.latitude, veiculo.coordenadaAtual.longitude]} icon={iconeVeiculo}>
