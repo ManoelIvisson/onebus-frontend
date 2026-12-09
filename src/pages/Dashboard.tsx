@@ -41,7 +41,7 @@ alert("API Dashboard:", veiculos);
 
   useEffect(() => {
     setVeiculosAtivos(veiculos.filter(v => v.status == 'ativo'));
-    console.log("VEiculos: ", veiculos)
+    console.log(veiculos)
   }, [veiculos])
 
   return (
