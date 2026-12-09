@@ -75,43 +75,93 @@ function Dashboard() {
             
           </div>
         </div>
-        <div className="row mt-4">
-          <div className="col">
-            <div className={`card ${styles.mainCard}`}>
-              <div className="card-header">
-                Veículos Ativos
-              </div>
-              <div className={`card-body ${styles.tableWrapper}`}>
-                <div className={`table table-responsive ${styles.vehicleTable}`}>
-                  <thead>
-                    <tr>
-                      <th>Veículo</th>
-                      <th>Motorista</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {veiculosAtivos.map(v => (
-                      <tr
-                        key={v.id}
-                        onClick={() => handleVehicleSelect(v)}
-                        className={veiculoSelecionado?.id === v.id ? styles.selectedRow : ''}
-                      >
-                        <td><b>{v.id}</b><br /><small className={styles.vehicleName}>{v.modelo}</small></td>
-                        {/*<td>{v.driver}</td>*/}
-                        <td>
-                          <div className={`${styles.statusBadge} bg-${v.status === 'Em Rota' ? 'success' : 'secondary'} rounded-pill`}>
-                            {v.status}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </div>
-              </div>
-            </div>
+        
+<div className="row mt-4">
+  <div className="col">
+    <div className={`card ${styles.mainCard} border-0 shadow-sm`}>
+      <div className="card-header bg-white border-0 p-4">
+        <div className="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 className="mb-1 fw-semibold">Veículos Ativos</h5>
+            <small className="text-muted">
+              Acompanhe os veículos da frota
+            </small>
           </div>
+
+          <span className="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+            {veiculosAtivos.length} ativos
+          </span>
         </div>
+      </div>
+
+      <div className={`card-body p-0 ${styles.tableWrapper}`}>
+        <div className="table-responsive">
+          <table className={`table align-middle mb-0 ${styles.vehicleTable}`}>
+            <thead>
+              <tr>
+                <th>VEÍCULO</th>
+                <th>PLACA</th>
+                <th>MOTORISTA</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {veiculosAtivos.map(v => (
+                <tr
+                  key={v.id}
+                  onClick={() => handleVehicleSelect(v)}
+                  className={veiculoSelecionado?.id === v.id ? styles.selectedRow : ''}
+                >
+                  <td>
+                    <div className="d-flex align-items-center gap-3">
+                      <div className={styles.vehicleIcon}>
+                        <i className="fas fa-bus" />
+                      </div>
+
+                      <div>
+                        <div className="fw-semibold">
+                          Veículo #{v.id}
+                        </div>
+                        <small className="text-muted">
+                          {v.modelo}
+                        </small>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span className="fw-medium">{v.placa}</span>
+                  </td>
+
+                  <td>
+                    <span className="text-muted">Não informado</span>
+                  </td>
+
+                  <td>
+                    <span className={styles.statusBadge}>
+                      <span className={styles.statusDot} />
+                      {v.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+
+              {veiculosAtivos.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="text-center py-5 text-muted">
+                    Nenhum veículo ativo no momento.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
       </div>
     </div>
   )

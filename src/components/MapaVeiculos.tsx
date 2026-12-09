@@ -53,7 +53,6 @@ function MapaVeiculos({ veiculos, veiculoSelecionado }: {veiculos: any, veiculoS
       if (veiculoSelecionado) {
         setCentroMapa(veiculoSelecionado?.position)
       }
-console.log("Props MapaVeiculos:", veiculos);
     }, [])
 
     return (
