@@ -64,8 +64,8 @@ console.log("Props MapaVeiculos:", veiculos);
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
             {veiculos.map((veiculo: any) => (
-                veiculo.coordenada_atual &&
-                <Marker key={veiculo.id} position={[veiculo.coordenada_atual.latitude, veiculo.coordenada_atual.longitude]} icon={iconeVeiculo}>
+                veiculo.coordenadaAtual &&
+                <Marker key={veiculo.id} position={[veiculo.coordenadaAtual.latitude, veiculo.coordenadaAtual.longitude]} icon={iconeVeiculo}>
                     <Popup>
                         <b>{veiculo.modelo} ({veiculo.id})</b><br />
                     </Popup>
