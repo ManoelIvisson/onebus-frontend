@@ -26,7 +26,6 @@ function Dashboard() {
         try {
             const response = await api.get('/veiculo/get-all/coord-atual');
             setVeiculos(response.data.data);
-alert("API Dashboard:", veiculos);
         } catch (error) {
             console.error("Erro ao buscar veículos:", error);
         }
