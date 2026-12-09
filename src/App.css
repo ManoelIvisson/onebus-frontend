@@ -1,0 +1,24 @@
+.vehicle-map-marker {
+    background: transparent;
+    border: none;
+}
+
+.vehicle-pin {
+    width: 36px;
+    height: 36px;
+    background: #2563eb;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+.vehicle-pin i {
+    color: white;
+    font-size: 16px;
+    transform: rotate(45deg);
+}

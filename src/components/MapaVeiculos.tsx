@@ -16,13 +16,12 @@ function MudarVisaoMapa({ centro, zoom }: {centro: LatLngExpression | null, zoom
     return null;
 }
 
-const iconeVeiculo = new L.Icon({
-    iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
-    shadowSize: [41, 41]
+const iconeVeiculo = L.divIcon({
+    html: '<div class="vehicle-pin"><i class="fas fa-bus"></i></div>',
+    className: 'vehicle-map-marker',
+    iconSize: [40, 48],
+    iconAnchor: [20, 48],
+    popupAnchor: [0, -44]
 });
 
 const iconeInicio = new L.Icon({
@@ -62,6 +61,8 @@ function MapaVeiculos({ veiculos, veiculoSelecionado }: {veiculos: any, veiculoS
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
+               <Marker key={345435} position={["-6.255738", "-36.529804"]} icon={iconeVeiculo}>
+                </Marker>
             {veiculos.map((veiculo: any) => (
                 veiculo.coordenadaAtual &&
                 <Marker key={veiculo.id} position={[veiculo.coordenadaAtual.latitude, veiculo.coordenadaAtual.longitude]} icon={iconeVeiculo}>

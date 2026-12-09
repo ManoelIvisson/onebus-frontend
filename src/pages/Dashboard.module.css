@@ -56,3 +56,77 @@
     padding: 6px 12px;
     font-weight: 500;
 }
+
+.vehicleTable {
+    font-size: 0.9rem;
+}
+
+.vehicleTable thead th {
+    background-color: #f8f9fa;
+    color: #6c757d;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+.vehicleTable tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.vehicleTable tbody tr {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.vehicleTable tbody tr:hover {
+    background-color: #f8faff;
+}
+
+.vehicleTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.vehicleIcon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #edf3ff;
+    color: #3b6fd8;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background-color: #e8f7ee;
+    color: #198754;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statusDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #198754;
+}
+
+.selectedRow {
+    background-color: #edf3ff !important;
+}
+
+.selectedRow td:first-child {
+    box-shadow: inset 3px 0 0 #3b6fd8;
+}
+
