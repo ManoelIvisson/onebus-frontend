@@ -4,6 +4,7 @@ import Frotas from './pages/Frotas'
 import Dashboard from './pages/Dashboard'
 import MainLayout from './layouts/MainLayout'
 import Rotas from './pages/Rotas'
+import Relatorios from './pages/Relatorios'
 
 function App() {
 
@@ -14,6 +15,7 @@ function App() {
           <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/frotas' element={<Frotas />} />
           <Route path='/rotas' element={<Rotas />} />
+          <Route path='/relatorios' element={<Relatorios />} />
         </Route>
       </Routes>
     </Router>

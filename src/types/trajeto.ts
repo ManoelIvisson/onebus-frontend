@@ -5,5 +5,6 @@ export interface Trajeto {
     nome: string,
     pontos: PontoTrajeto[],
     horarioInicio: string,
-    horarioFinal: string
+    horarioFinal: string,
+    veiculosIds: number[]
 }

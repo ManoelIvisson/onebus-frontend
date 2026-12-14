@@ -16,14 +16,9 @@ import RoutingMachine from '../components/RountingMachine';
 import type { RouteInfo } from '../components/RountingMachine';
 import type { PontoTrajeto } from '../types/pontoTrajeto';
 import type { Trajeto } from '../types/trajeto';
+import { useVeiculos } from '../hooks/useVeiculos';
 import api from '../api/api';
 
-// --- Ícones Customizados para o Mapa ---
-/* const stopIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-  iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
-}); */
 const streetIcon = new L.Icon({
   iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-grey.png',
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
@@ -52,13 +47,15 @@ function Rotas() {
     nome: "",
     pontos: [],
     horarioInicio: "",
-    horarioFinal: ""
+    horarioFinal: "",
+    veiculosId: []
   }
   const [rotas, setRotas] = useState<Trajeto[]>([]);
   const [selectedRoute, setSelectedRoute] = useState<Trajeto | null>(null);
   const [editingRoute, setEditingRoute] = useState<Trajeto | null>(null);
   const [pointType, setPointType] = useState('stop');
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+  const { veiculos } = useVeiculos();
 
     const handleRouteInfo = useCallback((info: RouteInfo | null) => {
       setRouteInfo(info);
@@ -300,6 +297,34 @@ useEffect(() => {
           required
         />
       </Form.Group>
+<Form.Group className="mb-3">
+  <Form.Label>Veículos Escalados para esta Rota</Form.Label>
+  <div className="border rounded p-2" style={{ maxHeight: '140px', overflowY: 'auto' }}>
+    {veiculos.length === 0 ? (
+      <small className="text-muted">Nenhum veículo cadastrado.</small>
+    ) : (
+      veiculos.map((veiculo) => (
+        <Form.Check
+          key={veiculo.id}
+          type="checkbox"
+          id={`veiculo-${veiculo.id}`}
+          label={`${veiculo.modelo} (${veiculo.placa})`}
+          checked={editingRoute.veiculosIds?.includes(veiculo.id) || false}
+          onChange={(e) => {
+            const checked = e.target.checked;
+            setEditingRoute((prev) => {
+              const atuais = prev!.veiculosIds || [];
+              const atualizados = checked
+                ? [...atuais, veiculo.id]
+                : atuais.filter((id) => id !== veiculo.id);
+              return { ...prev!, veiculosIds: atualizados };
+            });
+          }}
+        />
+      ))
+    )}
+  </div>
+</Form.Group>
     </Col>
   </Row>
                     <hr />

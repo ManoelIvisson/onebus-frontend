@@ -1,0 +1,153 @@
+.routesPage {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.routesPage :global(.container-fluid) {
+    padding: 0;
+}
+
+.routesPage :global(.row) {
+    height: 100%;
+    margin: 0;
+}
+
+.leftPanel {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 0;
+    background-color: #fff;
+    border-right: 1px solid #dee2e6;
+}
+
+.rightPanel {
+    position: relative;
+    padding: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.panelCard {
+    border: none;
+    border-radius: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.panelHeader {
+    background-color: #f8f9fa !important;
+    border-bottom: 1px solid #dee2e6 !important;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.panelTitle {
+    margin-bottom: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+    flex-grow: 1;
+}
+
+.routeList {
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.routeList :global(.list-group-item.active) {
+    background-color: #e7f1ff;
+    color: #0d6efd;
+    border-left: 4px solid #0d6efd;
+    font-weight: 500;
+}
+
+.formPanel {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding: 1.25rem;
+}
+
+.pointTypeSelector {
+    background-color: #f8f9fa;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.pointList {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.mapContainer {
+    height: 100%;
+    width: 100%;
+}
+
+.mapInfoPanel {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 280px;
+    padding: 16px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+.mapInfoPanel h6 {
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
+.mapInfoGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.mapInfoGrid div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mapInfoGrid small {
+    color: #6c757d;
+}
+
+.mapInfoGrid strong {
+    font-size: 14px;
+}
+
+.mapInfoFooter {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #dee2e6;
+    font-size: 12px;
+    color: #6c757d;
+}
+
+/* Transição suave para a coluna de filtros/viagens */
+.animatedLeftCol {
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Container do mapa escondido inicialmente fora da tela à direita */
+.mapWrapper {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.45s ease-out, transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+  height: 100%;
+  width: 100%;
+}
+
+/* Estado ativo quando uma viagem é selecionada */
+.mapWrapperVisible {
+  opacity: 1;
+  transform: translateX(0);
+}

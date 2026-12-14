@@ -128,7 +128,8 @@ function Frotas() {
     <div className={styles.driversPage}>
       <Button onClick={async () => await axios.post("https://onebus-backend.onrender.com/api/v1/viagem", {
         "horario_inicio": new Date().toTimeString().slice(0,5),
-        "veiculo_id": 1 
+        "veiculo_id": 1,
+        "trajeto_id": 1 
       })}>Viagem</Button>
       <Container fluid>
         <header className={styles.pageHeader}>
