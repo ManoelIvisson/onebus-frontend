@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Container, Row, Col, Card, Button, Form, ListGroup, Badge, InputGroup } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faRoute, faCalendarAlt, faBus, faCheckCircle, faExclamationTriangle, faTimes } from '@fortawesome/free-solid-svg-icons';
-import { MapContainer, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, useMap, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 
 import styles from './Relatorios.module.css';
@@ -13,15 +13,24 @@ import type { PontoTrajeto } from '../types/pontoTrajeto';
 import type { Trajeto } from '../types/trajeto';
 import api from '../api/api';
 
+interface CoordenadaReal {
+  id: number;
+  latitude: number;
+  longitude: number;
+  criado_em: string;
+}
+
 interface Viagem {
   id: number;
   trajetoId: number;
   data: string;
   horaInicio: string;
   horaFim: string;
+  status: string;
   veiculo: string;
   motorista: string;
   teveDesvio: boolean;
+  coordenadas: CoordenadaReal[];
 }
 
 // Corrige o tamanho do Leaflet após a animação de entrada da coluna
@@ -59,6 +68,8 @@ function Relatorios() {
     setRouteInfo(info);
   }, []);
 
+  const [loadingViagens, setLoadingViagens] = useState<boolean>(false);
+
   const carregarRotas = useCallback(async () => {
     try {
       const response = await api.get('/trajeto/get-all');
@@ -92,39 +103,41 @@ function Relatorios() {
     );
   }, [rotas, searchTerm]);
 
-  const handleSelectRouteById = (trajetoId: number) => {
-    const rotaEncontrada = rotas.find(r => r.id === trajetoId) || null;
-    setSelectedRoute(rotaEncontrada);
-    setSelectedViagem(null); // Esconde o mapa novamente ao trocar de rota
+  const handleSelectRouteById = async (trajetoId: number) => {
+      const rotaEncontrada = rotas.find(r => r.id === trajetoId) || null;
+      setSelectedRoute(rotaEncontrada);
+      setSelectedViagem(null);
 
-    if (rotaEncontrada) {
-      // Mock temporário
-      setViagens([
-        {
-          id: 101,
-          trajetoId: rotaEncontrada.id,
-          data: '10/12/2026',
-          horaInicio: '07:00',
-          horaFim: '07:48',
-          veiculo: 'Ônibus 204 - Placa ABC-1234',
-          motorista: 'Carlos Silva',
-          teveDesvio: false,
-        },
-        {
-          id: 102,
-          trajetoId: rotaEncontrada.id,
-          data: '10/12/2026',
-          horaInicio: '12:00',
-          horaFim: '13:05',
-          veiculo: 'Ônibus 108 - Placa XYZ-9876',
-          motorista: 'João Pereira',
-          teveDesvio: true,
-        }
-      ]);
-    } else {
-      setViagens([]);
-    }
-  };
+      if (!rotaEncontrada) {
+        setViagens([]);
+        return;
+      }
+
+      try {
+        setLoadingViagens(true);
+        const response = await api.get(`/viagem/trajeto/${trajetoId}`);
+
+        const viagensFormatadas: Viagem[] = response.data.data.map((v: any) => ({
+          id: v.id,
+          trajetoId: v.trajeto_id,
+          data: v.data,
+          horaInicio: v.horario_inicio,
+          horaFim: v.horario_final,
+          status: v.status,
+          veiculo: v.veiculo,
+          motorista: v.motorista,
+          teveDesvio: v.desviou,
+          coordenadas: v.coordenadas || []
+        }));
+
+        setViagens(viagensFormatadas);
+      } catch (error) {
+        console.error('Erro ao buscar viagens do trajeto:', error);
+        setViagens([]);
+      } finally {
+        setLoadingViagens(false);
+      }
+    };
 
   const handleLimparFiltros = () => {
     setSearchTerm('');
@@ -211,6 +224,7 @@ function Relatorios() {
                 </Card.Header>
 
                 <ListGroup variant="flush" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
+                  {loadingViagens && <ListGroup.Item className="text-center py-4">Carregando viagens...</ListGroup.Item>}
                   {viagens.length === 0 ? (
                     <ListGroup.Item className="text-center text-muted py-4">
                       Nenhuma viagem registrada para esta rota.
@@ -260,7 +274,21 @@ function Relatorios() {
                 <MapContainer center={[-6.26, -36.52]} zoom={14} className={styles.mapContainer}>
                   <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap' />
                   <MapResizeAndBounds pontos={pointsOnMap} isVisible={showMap} />
+                  
+                  {/* Rota planejada (Azul) */}
                   <RoutingMachine pontos={pointsOnMap} onRouteInfo={handleRouteInfo} />
+
+                  {/* Traçado real do GPS (Verde se cumpriu, Vermelho se desviou) */}
+                  {selectedViagem && selectedViagem.coordenadas.length > 1 && (
+                    <Polyline
+                      positions={selectedViagem.coordenadas.map(c => [c.latitude, c.longitude])}
+                      pathOptions={{
+                        color: selectedViagem.teveDesvio ? '#dc3545' : '#198754',
+                        weight: 5,
+                        dashArray: '8, 8'
+                      }}
+                    />
+                  )}
                 </MapContainer>
 
                 {selectedRoute && selectedViagem && routeInfo && (
