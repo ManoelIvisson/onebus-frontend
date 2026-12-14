@@ -48,7 +48,7 @@ function Rotas() {
     pontos: [],
     horarioInicio: "",
     horarioFinal: "",
-    veiculosId: []
+    veiculosIds: []
   }
   const [rotas, setRotas] = useState<Trajeto[]>([]);
   const [selectedRoute, setSelectedRoute] = useState<Trajeto | null>(null);

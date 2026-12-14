@@ -12,7 +12,7 @@ export interface RouteInfo {
 
 interface RoutingMachineProps {
   pontos: PontoTrajeto[];
-  isEditing: boolean;
+  isEditing?: boolean;
   onRouteInfo: (info: RouteInfo | null) => void;
 }
 
