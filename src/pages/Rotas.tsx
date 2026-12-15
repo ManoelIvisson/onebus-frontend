@@ -299,7 +299,8 @@ useEffect(() => {
           required
         />
       </Form.Group>
-<Form.Group className="mb-3">
+    </Col>
+    <Form.Group className="mb-3">
   <Form.Label>Veículos Escalados para esta Rota</Form.Label>
   <div className="border rounded p-2" style={{ maxHeight: '140px', overflowY: 'auto' }}>
     {veiculos.length === 0 ? (
@@ -327,7 +328,6 @@ useEffect(() => {
     )}
   </div>
 </Form.Group>
-    </Col>
   </Row>
                     <hr />
                     <Form.Group className="mb-3"><Form.Label>Adicionar Pontos</Form.Label><div className={styles.pointTypeSelector}><Form.Check type="radio" id="type-stop" label={<><FontAwesomeIcon icon={faMapMarkerAlt} className="text-danger" /> Parada</>} name="pointType" inline checked={pointType === 'stop'} onChange={() => setPointType('stop')} /><Form.Check type="radio" id="type-street" label={<><FontAwesomeIcon icon={faDotCircle} className="text-secondary" /> Rua</>} name="pointType" inline checked={pointType === 'street'} onChange={() => setPointType('street')} /></div></Form.Group>

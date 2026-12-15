@@ -161,11 +161,19 @@ function Relatorios() {
             md={showMap ? 5 : 12}
             className={`${styles.leftPanel} ${styles.animatedLeftCol}`}
           >
-            <Card className="m-3 shadow-sm">
+            <header className={styles.pageHeader}>
+          <h1 className={styles.pageTitle}>
+            <span>
+              <FontAwesomeIcon icon={faRoute} className="me-2 text-primary" />
+              Relatório de Viagens
+            </span>
+          </h1>
+          <p className={styles.pageSubtitle}>Analise o histórico dos percursos de sua frota.</p>
+        </header>
+            <Card className="me-3 shadow-sm">
               <Card.Header className="bg-white fw-bold d-flex justify-content-between align-items-center">
                 <span>
-                  <FontAwesomeIcon icon={faRoute} className="me-2 text-primary" />
-                  Relatório de Viagens
+                  Selecionar Trajeto
                 </span>
                 {(selectedRoute || searchTerm) && (
                   <Button
@@ -217,7 +225,7 @@ function Relatorios() {
 
             {/* Lista de Viagens */}
             {selectedRoute && (
-              <Card className="shadow-sm m-3">
+              <Card className="shadow-sm me-3 mt-3">
                 <Card.Header className="bg-white d-flex justify-content-between align-items-center">
                   <span className="fw-bold">Viagens Realizadas</span>
                   <Badge bg="secondary">{viagens.length}</Badge>

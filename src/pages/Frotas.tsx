@@ -9,7 +9,6 @@ import type { Motorista } from '../types/motorista';
 import { useMotoristas } from '../hooks/useMotoristas';
 import { useVeiculos } from '../hooks/useVeiculos';
 import type { Veiculo } from '../types/veiculo';
-import axios from 'axios';
 
 function Frotas() {
   //const activeDrivers = mockDrivers.filter(d => d.status === 'Ativo').length;
@@ -126,11 +125,6 @@ function Frotas() {
 
   return (
     <div className={styles.driversPage}>
-      <Button onClick={async () => await axios.post("https://onebus-backend.onrender.com/api/v1/viagem", {
-        "horario_inicio": new Date().toTimeString().slice(0,5),
-        "veiculo_id": 1,
-        "trajeto_id": 1 
-      })}>Viagem</Button>
       <Container fluid>
         <header className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>Motoristas e Frota</h1>
