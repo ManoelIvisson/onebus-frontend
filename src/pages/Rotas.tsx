@@ -107,6 +107,7 @@ if (editingRoute.pontos.length < 2) {
       nome: editingRoute.nome,
       horario_inicio: editingRoute.horarioInicio,
       horario_final: editingRoute.horarioFinal,
+      veiculos_ids: editingRoute.veiculosIds || [],
       pontos: editingRoute.pontos.map(p => ({
         latitude: p.latitude,
         longitude: p.longitude,
@@ -203,6 +204,7 @@ const carregarRotas = useCallback(async () => {
       nome: trajeto.nome,
       horarioInicio: trajeto.horarioInicio,
       horarioFinal: trajeto.horarioFinal,
+      veiculosIds: trajeto.veiculos ? trajeto.veiculos.map((v: any) => v.id) : [],
       pontos: trajeto.pontos.map((ponto: any) => ({
         id: ponto.id,
         latitude: Number(ponto.latitude),
