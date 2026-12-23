@@ -1,13 +1,22 @@
 import { useState } from 'react';
-import { Outlet, NavLink } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { authService } from '../services/authService';
 
 import styles from './MainLayout.module.css';
 
 function MainLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const navigate = useNavigate();
+
+  const usuario = authService.getUsuarioLogado();
 
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
+  };
+
+  const handleLogout = () => {
+    authService.logout();
+    navigate('/login');
   };
 
   return (
@@ -57,6 +66,32 @@ function MainLayout() {
             <span className={styles.menuText}>Relatórios</span>
           </NavLink>
         </nav>
+
+        <footer className={styles.sidebarFooter}>
+          <div className={styles.userInfo} title={usuario?.nomeCompleto || 'Administrador'}>
+            <div className={styles.menuIcon}>
+              <i className='fas fa-user-circle'></i>
+            </div>
+            <div className={styles.userDetails}>
+              <span className={styles.userName}>
+                {usuario?.nomeCompleto || 'Administrador'}
+              </span>
+              <span className={styles.userRole}>Administrador</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={styles.logoutBtn}
+            onClick={handleLogout}
+            title="Sair"
+          >
+            <div className={styles.menuIcon}>
+              <i className='fas fa-sign-out-alt'></i>
+            </div>
+            <span className={styles.menuText}>Sair</span>
+          </button>
+        </footer>
 
       </aside>
 

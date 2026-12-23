@@ -17,8 +17,15 @@ function Dashboard() {
   const [veiculosAtivos, setVeiculosAtivos] = useState<Veiculo[]>([]);
 
   const handleVehicleSelect = (veiculo: any) => {
-    veiculo.position = [veiculo.coordenadaAtual.latitude, veiculo.coordenadaAtual.longitude]
-    setVeiculoSelecionado(veiculo);
+    if (!veiculo.coordenadaAtual) return;
+
+      setVeiculoSelecionado({
+        ...veiculo,
+        position: [
+          veiculo.coordenadaAtual.latitude,
+          veiculo.coordenadaAtual.longitude,
+        ],
+      });
   }
 
   useEffect(() => {

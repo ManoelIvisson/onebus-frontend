@@ -1,25 +1,35 @@
-import './App.css'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import Frotas from './pages/Frotas'
-import Dashboard from './pages/Dashboard'
-import MainLayout from './layouts/MainLayout'
-import Rotas from './pages/Rotas'
-import Relatorios from './pages/Relatorios'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { PrivateRoute } from './components/PrivateRoute';
+import MainLayout from './layouts/MainLayout';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Frotas from './pages/Frotas';
+import Rotas from './pages/Rotas';
+import Relatorios from './pages/Relatorios';
 
-function App() {
-
+export function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <Routes>
-        <Route element={<MainLayout />}>
-          <Route path='/dashboard' element={<Dashboard />} />
-          <Route path='/frotas' element={<Frotas />} />
-          <Route path='/rotas' element={<Rotas />} />
-          <Route path='/relatorios' element={<Relatorios />} />
+        {/* Rota pública */}
+        <Route path="/login" element={<Login />} />
+
+        {/* Rotas protegidas */}
+        <Route element={<PrivateRoute />}>
+          <Route element={<MainLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/frotas" element={<Frotas />} />
+            <Route path="/rotas" element={<Rotas />} />
+            <Route path="/relatorios" element={<Relatorios />} />
+          </Route>
         </Route>
+
+        {/* Redirecionamento padrão */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
-    </Router>
-  )
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
