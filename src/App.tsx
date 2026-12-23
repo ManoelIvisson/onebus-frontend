@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Frotas from './pages/Frotas';
 import Rotas from './pages/Rotas';
 import Relatorios from './pages/Relatorios';
+import './App.css';
 
 export function App() {
   return (
